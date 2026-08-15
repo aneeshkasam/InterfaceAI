@@ -1,0 +1,25 @@
+{
+  "status": "failure",
+  "runId": "replay-2026-08-14T18-34-57-029Z-ebd1dfc6",
+  "capabilityId": "heritage.get_savings_balance",
+  "mode": "replay",
+  "category": "session_expired",
+  "message": "The application session expired",
+  "stepId": "submit_member_search",
+  "observed": "Session Expired | Heritage Core",
+  "recoverable": true,
+  "startedAt": "2026-08-14T18:34:57.148Z",
+  "finishedAt": "2026-08-14T18:34:58.789Z",
+  "evidence": [
+    {
+      "kind": "log",
+      "path": "evidence/examples/replay-2026-08-14T18-34-57-029Z-ebd1dfc6/events.jsonl",
+      "redacted": true
+    },
+    {
+      "kind": "screenshot",
+      "path": "evidence/examples/replay-2026-08-14T18-34-57-029Z-ebd1dfc6/010-failure.png",
+      "redacted": false
+    }
+  ]
+}

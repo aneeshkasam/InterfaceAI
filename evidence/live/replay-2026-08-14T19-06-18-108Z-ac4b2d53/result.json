@@ -1,0 +1,18 @@
+{
+  "status": "success",
+  "runId": "replay-2026-08-14T19-06-18-108Z-ac4b2d53",
+  "capabilityId": "heritage.get_savings_balance",
+  "mode": "replay",
+  "outputs": {
+    "savings_balance": "[REDACTED]"
+  },
+  "startedAt": "2026-08-14T19:06:18.151Z",
+  "finishedAt": "2026-08-14T19:06:20.695Z",
+  "evidence": [
+    {
+      "kind": "log",
+      "path": "evidence/live/replay-2026-08-14T19-06-18-108Z-ac4b2d53/events.jsonl",
+      "redacted": true
+    }
+  ]
+}

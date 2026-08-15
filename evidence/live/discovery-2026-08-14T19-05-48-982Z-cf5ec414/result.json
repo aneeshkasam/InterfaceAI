@@ -1,0 +1,29 @@
+{
+  "status": "success",
+  "runId": "discovery-2026-08-14T19-05-48-982Z-cf5ec414",
+  "capabilityId": "heritage.get_savings_balance",
+  "mode": "discovery",
+  "outputs": {
+    "savings_balance": "[REDACTED]"
+  },
+  "artifactPath": "artifacts/generated/heritage-get_savings_balance.v1.0.0.json",
+  "startedAt": "2026-08-14T19:05:49.024Z",
+  "finishedAt": "2026-08-14T19:06:00.272Z",
+  "evidence": [
+    {
+      "kind": "log",
+      "path": "evidence/live/discovery-2026-08-14T19-05-48-982Z-cf5ec414/events.jsonl",
+      "redacted": true
+    },
+    {
+      "kind": "artifact",
+      "path": "evidence/live/discovery-2026-08-14T19-05-48-982Z-cf5ec414/heritage-get_savings_balance.v1.0.0.json",
+      "redacted": true
+    },
+    {
+      "kind": "screenshot",
+      "path": "evidence/live/discovery-2026-08-14T19-05-48-982Z-cf5ec414/016-discovery-step-4.png",
+      "redacted": false
+    }
+  ]
+}

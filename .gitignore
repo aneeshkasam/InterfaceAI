@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+playwright-report/
+test-results/
+evidence/runs/
+artifacts/generated/
+
+# Keep local troubleshooting attempts, but publish only the reviewed live pair.
+evidence/live/*
+!evidence/live/discovery-2026-08-14T19-05-48-982Z-cf5ec414/
+!evidence/live/discovery-2026-08-14T19-05-48-982Z-cf5ec414/**
+!evidence/live/replay-2026-08-14T19-06-18-108Z-ac4b2d53/
+!evidence/live/replay-2026-08-14T19-06-18-108Z-ac4b2d53/**
+*.log
+.DS_Store

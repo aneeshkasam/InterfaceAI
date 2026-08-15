@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0",
+  "id": "heritage.get_savings_balance",
+  "version": "1.0.0",
+  "status": "draft",
+  "name": "Get savings balance",
+  "description": "Look up the supplied member and return their current savings balance",
+  "createdAt": "2026-08-14T19:06:00.262Z",
+  "compatibility": {
+    "application": "Heritage Core Processing training console",
+    "vendor": "Heritage",
+    "product": "Core Processing",
+    "versions": ["training-1.x"],
+    "surface": "legacy_web",
+    "routePatterns": ["/members", "/members/:member_id"]
+  },
+  "inputs": {
+    "member_id": {
+      "type": "string",
+      "description": "Synthetic five-digit member number supplied for this invocation.",
+      "required": true,
+      "sensitive": true,
+      "pattern": "^\\d{5}$",
+      "exampleRedacted": "10***"
+    }
+  },
+  "outputs": {
+    "savings_balance": {
+      "type": "money",
+      "description": "Value extracted for savings balance.",
+      "sensitive": true,
+      "currency": "USD"
+    }
+  },
+  "steps": [
+    {
+      "id": "navigate_01",
+      "description": "Navigate the application",
+      "action": {
+        "kind": "navigate",
+        "urlTemplate": "http://127.0.0.1:4310/members"
+      },
+      "risk": "safe",
+      "timeoutMs": 10000,
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 400,
+        "retryOn": ["timeout", "transient_app_error"]
+      },
+      "preconditions": [],
+      "postconditions": []
+    },
+    {
+      "id": "fill_02",
+      "description": "Fill Member Number textbox",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "description": "Member Number textbox",
+          "strategies": [
+            {
+              "kind": "accessible",
+              "role": "textbox",
+              "name": "Member Number",
+              "exact": true
+            },
+            {
+              "kind": "css",
+              "selector": "[id=\"member-number\"]"
+            },
+            {
+              "kind": "css",
+              "selector": "input[name=\"memberId\"]"
+            }
+          ],
+          "requireUnique": true
+        },
+        "valueTemplate": "{{inputs.member_id}}"
+      },
+      "risk": "reversible",
+      "timeoutMs": 10000,
+      "retry": {
+        "attempts": 1,
+        "backoffMs": 400,
+        "retryOn": ["timeout", "transient_app_error"]
+      },
+      "preconditions": [],
+      "postconditions": []
+    },
+    {
+      "id": "click_03",
+      "description": "Click Search button",
+      "action": {
+        "kind": "click",
+        "target": {
+          "description": "Search button",
+          "strategies": [
+            {
+              "kind": "accessible",
+              "role": "button",
+              "name": "Search",
+              "exact": true
+            },
+            {
+              "kind": "css",
+              "selector": "button[type=\"submit\"]"
+            }
+          ],
+          "requireUnique": true
+        }
+      },
+      "risk": "safe",
+      "timeoutMs": 10000,
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 400,
+        "retryOn": ["timeout", "transient_app_error"]
+      },
+      "preconditions": [],
+      "postconditions": []
+    },
+    {
+      "id": "extract_04",
+      "description": "Extract Savings current balance cell",
+      "action": {
+        "kind": "extract",
+        "target": {
+          "description": "Savings current balance cell",
+          "strategies": [
+            {
+              "kind": "css",
+              "selector": "[data-field=\"savings-balance\"]"
+            }
+          ],
+          "requireUnique": true
+        },
+        "output": "savings_balance",
+        "transform": "money"
+      },
+      "risk": "safe",
+      "timeoutMs": 10000,
+      "retry": {
+        "attempts": 1,
+        "backoffMs": 400,
+        "retryOn": ["timeout", "transient_app_error"]
+      },
+      "preconditions": [],
+      "postconditions": []
+    }
+  ],
+  "businessOutcomes": [
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member exists for the supplied synthetic member number.",
+      "when": [
+        {
+          "kind": "visible",
+          "target": {
+            "description": "No member found message",
+            "strategies": [
+              {
+                "kind": "text",
+                "text": "No member found.",
+                "exact": false
+              }
+            ],
+            "requireUnique": true
+          }
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "ACCESS_DENIED",
+      "description": "The current operator role cannot view the requested member.",
+      "when": [
+        {
+          "kind": "visible",
+          "target": {
+            "description": "Permission denied message",
+            "strategies": [
+              {
+                "kind": "text",
+                "text": "Permission denied.",
+                "exact": false
+              }
+            ],
+            "requireUnique": true
+          }
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "checkpoint": [
+    {
+      "kind": "url",
+      "pattern": "^http://127\\.0\\.0\\.1:4310/members/[^/?#]+$"
+    },
+    {
+      "kind": "title",
+      "pattern": "^Member Account Summary \\| Heritage Core$"
+    }
+  ],
+  "metadata": {
+    "discoveredBy": "llm",
+    "sourceRunId": "discovery-2026-08-14T19-05-48-982Z-cf5ec414",
+    "notes": [
+      "Generated from schema-validated decisions; the raw model transcript is not executable.",
+      "Draft artifacts require review and approval before unattended production replay."
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "status": "business_outcome",
+  "runId": "replay-2026-08-14T18-29-21-368Z-8e4ceb28",
+  "capabilityId": "heritage.get_savings_balance",
+  "mode": "replay",
+  "code": "MEMBER_NOT_FOUND",
+  "message": "No member exists for the supplied synthetic member number.",
+  "outputs": {},
+  "startedAt": "2026-08-14T18:29:21.424Z",
+  "finishedAt": "2026-08-14T18:29:22.357Z",
+  "evidence": [
+    {
+      "kind": "log",
+      "path": "evidence/examples/replay-2026-08-14T18-29-21-368Z-8e4ceb28/events.jsonl",
+      "redacted": true
+    }
+  ]
+}

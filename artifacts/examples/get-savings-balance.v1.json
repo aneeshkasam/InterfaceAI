@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "1.0",
+  "id": "heritage.get_savings_balance",
+  "version": "1.0.0",
+  "status": "approved",
+  "name": "Get savings balance",
+  "description": "Find a synthetic Heritage Core member and return the current savings balance.",
+  "createdAt": "2026-08-14T00:00:00.000Z",
+  "compatibility": {
+    "application": "Heritage Core Processing training console",
+    "vendor": "Heritage",
+    "product": "Core Processing",
+    "versions": ["training-1.x"],
+    "surface": "legacy_web",
+    "routePatterns": ["/members", "/members/:member_id"]
+  },
+  "inputs": {
+    "member_id": {
+      "type": "string",
+      "description": "Synthetic five-digit member number supplied for this invocation.",
+      "required": true,
+      "sensitive": true,
+      "pattern": "^\\d{5}$",
+      "exampleRedacted": "10***"
+    }
+  },
+  "outputs": {
+    "savings_balance": {
+      "type": "money",
+      "description": "Current savings balance returned by the synthetic training application.",
+      "sensitive": true,
+      "currency": "USD"
+    }
+  },
+  "steps": [
+    {
+      "id": "open_member_inquiry",
+      "description": "Open the member inquiry entry point.",
+      "action": {
+        "kind": "navigate",
+        "urlTemplate": "http://127.0.0.1:4310/members"
+      },
+      "risk": "safe",
+      "timeoutMs": 10000,
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 250,
+        "retryOn": ["timeout", "transient_app_error"]
+      },
+      "preconditions": [],
+      "postconditions": [
+        {
+          "kind": "visible",
+          "target": {
+            "description": "Member Number input",
+            "strategies": [
+              {
+                "kind": "accessible",
+                "role": "textbox",
+                "name": "Member Number",
+                "exact": true
+              },
+              { "kind": "label", "text": "Member Number", "exact": true },
+              { "kind": "css", "selector": "input[name='memberId']" }
+            ],
+            "requireUnique": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "enter_member_number",
+      "description": "Enter the member number without persisting its runtime value.",
+      "action": {
+        "kind": "fill",
+        "target": {
+          "description": "Member Number input",
+          "strategies": [
+            {
+              "kind": "accessible",
+              "role": "textbox",
+              "name": "Member Number",
+              "exact": true
+            },
+            { "kind": "label", "text": "Member Number", "exact": true },
+            { "kind": "css", "selector": "input[name='memberId']" }
+          ],
+          "requireUnique": true
+        },
+        "valueTemplate": "{{inputs.member_id}}"
+      },
+      "risk": "reversible",
+      "timeoutMs": 5000,
+      "retry": {
+        "attempts": 1,
+        "backoffMs": 250,
+        "retryOn": ["timeout"]
+      },
+      "preconditions": [],
+      "postconditions": []
+    },
+    {
+      "id": "submit_member_search",
+      "description": "Submit the member inquiry form.",
+      "action": {
+        "kind": "click",
+        "target": {
+          "description": "Search button",
+          "strategies": [
+            {
+              "kind": "accessible",
+              "role": "button",
+              "name": "Search",
+              "exact": true
+            },
+            { "kind": "text", "text": "Search", "exact": true },
+            {
+              "kind": "css",
+              "selector": "form[action='/members/search'] button[type='submit']"
+            }
+          ],
+          "requireUnique": true
+        }
+      },
+      "risk": "safe",
+      "timeoutMs": 10000,
+      "retry": {
+        "attempts": 2,
+        "backoffMs": 500,
+        "retryOn": ["timeout", "transient_app_error"]
+      },
+      "preconditions": [],
+      "postconditions": []
+    },
+    {
+      "id": "extract_savings_balance",
+      "description": "Read the savings balance from the deposit accounts table.",
+      "action": {
+        "kind": "extract",
+        "target": {
+          "description": "Savings current balance cell",
+          "strategies": [
+            { "kind": "css", "selector": "[data-field='savings-balance']" }
+          ],
+          "requireUnique": true
+        },
+        "output": "savings_balance",
+        "transform": "money"
+      },
+      "risk": "safe",
+      "timeoutMs": 5000,
+      "retry": {
+        "attempts": 1,
+        "backoffMs": 250,
+        "retryOn": ["timeout"]
+      },
+      "preconditions": [
+        {
+          "kind": "visible",
+          "target": {
+            "description": "Member Account Summary heading",
+            "strategies": [
+              {
+                "kind": "accessible",
+                "role": "heading",
+                "name": "Member Account Summary",
+                "exact": true
+              },
+              {
+                "kind": "text",
+                "text": "Member Account Summary",
+                "exact": true
+              }
+            ],
+            "requireUnique": true
+          }
+        }
+      ],
+      "postconditions": []
+    }
+  ],
+  "businessOutcomes": [
+    {
+      "code": "MEMBER_NOT_FOUND",
+      "description": "No member exists for the supplied synthetic member number.",
+      "when": [
+        {
+          "kind": "visible",
+          "target": {
+            "description": "No member found message",
+            "strategies": [
+              { "kind": "text", "text": "No member found.", "exact": false }
+            ],
+            "requireUnique": true
+          }
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "code": "ACCESS_DENIED",
+      "description": "The current operator role cannot view the requested member.",
+      "when": [
+        {
+          "kind": "visible",
+          "target": {
+            "description": "Permission denied message",
+            "strategies": [
+              { "kind": "text", "text": "Permission denied.", "exact": false }
+            ],
+            "requireUnique": true
+          }
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "checkpoint": [
+    {
+      "kind": "url",
+      "pattern": "^http://127\\.0\\.0\\.1:4310/members/\\d{5}$"
+    },
+    {
+      "kind": "visible",
+      "target": {
+        "description": "Member Account Summary heading",
+        "strategies": [
+          {
+            "kind": "accessible",
+            "role": "heading",
+            "name": "Member Account Summary",
+            "exact": true
+          },
+          { "kind": "text", "text": "Member Account Summary", "exact": true }
+        ],
+        "requireUnique": true
+      }
+    }
+  ],
+  "metadata": {
+    "discoveredBy": "fixture",
+    "sourceRunId": "fixture-bootstrap",
+    "reviewedBy": "repository author",
+    "notes": [
+      "This approved fixture supports offline replay before a live LLM discovery artifact is generated.",
+      "Runtime member values remain parameter templates; synthetic balances are redacted from persisted results."
+    ]
+  }
+}
